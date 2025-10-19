@@ -1,24 +1,38 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+// import { Stack } from "expo-router";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+// export default function RootLayout() {
+//   return <Stack
+//     screenOptions={{
+//       headerStyle: {
+//         backgroundColor: '#5db2cdff',
+//       },
+//       headerTintColor: '#fff',
+//       headerTitleStyle: {
+//         fontWeight: 'bold',
+//       },
+//     }}>
+   
+//   <Stack.Screen name="index"></Stack.Screen>
+//   <Stack.Screen name="splash"></Stack.Screen>
+//    <Stack.Screen name="register"></Stack.Screen>
+//    <Stack.Screen name="login"></Stack.Screen>
+//      <Stack.Screen name="(tabs)" options={{ headerShown: false }}></Stack.Screen>
+//   </Stack>
+// }
+import { Slot } from "expo-router";
+import { SafeAreaView, StyleSheet } from "react-native";
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <SafeAreaView style={styles.container}>
+      <Slot /> {/* مهم جدًا */}
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#fff",
+  },
+});
