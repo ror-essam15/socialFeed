@@ -1,70 +1,87 @@
-// store/postStore.ts
+// 
 import { create } from "zustand";
+
+export interface Comment {
+  id: number;
+  text: string;
+}
 
 export interface Post {
   id: number;
   text: string;
   image?: string;
   likes: number;
-  liked: boolean; 
-  user: { name: string; avatar: string };
-  comments: { id: number; text: string }[];
+  liked: boolean;
+  comments: Comment[];
+  user: {
+    name: string;
+    avatar: string;
+  };
 }
 
-
-interface ApiPost {
-  id: number;
-  userId: number;
-  body: string;
-}
-
-interface PostStoreType {
+interface PostState {
   posts: Post[];
   getAllPosts: () => Promise<void>;
   likePost: (id: number) => void;
-  addComment: (postId: number, text: string) => void;
-  searchPosts: (query: string) => Post[];
+  addComment: (id: number, text: string) => void;
+  searchPosts: (query: string) => Post[]; // ✅ أضفناها هنا
 }
 
-export const usePostStore = create<PostStoreType>((set, get) => ({
+export const usePostStore = create<PostState>((set, get) => ({
   posts: [],
-  
+
   getAllPosts: async () => {
     const res = await fetch("https://dummyjson.com/posts");
     const data = await res.json();
 
-    const posts: Post[] = data.posts.map((post: ApiPost) => ({
-      id: post.id,
-      user: { 
-        name: `User ${post.userId}`, 
-        avatar: `https://i.pravatar.cc/150?img=${post.userId}` 
-      },
-      text: post.body,
-      image: `https://picsum.photos/300/200?random=${post.id}`,
-      likes: 0,
+    const updatedPosts = data.posts.slice(0, 10).map((p: any) => ({
+      id: p.id,
+      text: p.body,
+      image: `https://picsum.photos/400/30${p.id}`,
+      likes: Math.floor(Math.random() * 200),
+      liked: false,
       comments: [],
+      user: {
+        name: `User ${p.id}`,
+        avatar: `https://randomuser.me/api/portraits/women/${p.id}.jpg`,
+      },
     }));
 
-    set({ posts });
+    set({ posts: updatedPosts });
   },
 
   likePost: (id: number) => {
-    const updated = get().posts.map(post =>
-      post.id === id ? { ...post, likes: post.likes + 1 } : post
+    const updatedPosts = get().posts.map((p) =>
+      p.id === id
+        ? {
+            ...p,
+            liked: !p.liked,
+            likes: p.liked ? p.likes - 1 : p.likes + 1,
+          }
+        : p
     );
-    set({ posts: updated });
+    set({ posts: updatedPosts });
   },
 
-  addComment: (postId: number, text: string) => {
-    const updated = get().posts.map(post =>
-      post.id === postId ? { ...post, comments: [...post.comments, { id: Date.now(), text }] } : post
+  addComment: (id: number, text: string) => {
+    if (!text.trim()) return;
+    const updatedPosts = get().posts.map((p) =>
+      p.id === id
+        ? {
+            ...p,
+            comments: [...p.comments, { id: Date.now(), text }],
+          }
+        : p
     );
-    set({ posts: updated });
+    set({ posts: updatedPosts });
   },
 
   searchPosts: (query: string) => {
-    return get().posts.filter(post =>
-      post.text.toLowerCase().includes(query.toLowerCase())
+    const lowerQuery = query.toLowerCase();
+    return get().posts.filter(
+      (p) =>
+        p.text.toLowerCase().includes(lowerQuery) ||
+        p.user.name.toLowerCase().includes(lowerQuery)
     );
-  }
+  },
 }));

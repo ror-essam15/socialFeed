@@ -16,6 +16,7 @@ export default function Login() {
 
       const user = JSON.parse(storedData);
       if (email === user.email && password === user.password) {
+        await AsyncStorage.setItem("isLoggedIn", "true"); 
         setError("");
         router.replace("/(tabs)/home");
       } else setError("Invalid email or password.");
@@ -27,11 +28,15 @@ export default function Login() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Login</Text>
-      <TextInput style={styles.input} placeholder="Email" value={email} onChangeText={setEmail} keyboardType="email-address"/>
+      <TextInput style={styles.input} placeholder="Email" value={email} onChangeText={setEmail} keyboardType="email-address" />
       <TextInput style={styles.input} placeholder="Password" value={password} onChangeText={setPassword} secureTextEntry />
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      <TouchableOpacity style={styles.button} onPress={handleLogin}><Text style={styles.btnText}>Login</Text></TouchableOpacity>
-      <TouchableOpacity onPress={() => router.replace("/register")}><Text style={styles.link}>Don’t have an account? Register</Text></TouchableOpacity>
+      <TouchableOpacity style={styles.button} onPress={handleLogin}>
+        <Text style={styles.btnText}>Login</Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => router.replace("/register")}>
+        <Text style={styles.link}>Don’t have an account? Register</Text>
+      </TouchableOpacity>
     </View>
   );
 }

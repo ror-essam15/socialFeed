@@ -1,11 +1,11 @@
-import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
 
 export default function Layout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: "#d4e9efff" },
+        headerStyle: { backgroundColor: "#d8dddfff" },
         headerTintColor: "#070707ff",
         headerTitleStyle: { fontWeight: "bold", fontSize: 20 },
         headerTitleAlign: "center",

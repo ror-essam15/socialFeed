@@ -25,7 +25,7 @@ import { SafeAreaView, StyleSheet } from "react-native";
 export default function RootLayout() {
   return (
     <SafeAreaView style={styles.container}>
-      <Slot /> {/* مهم جدًا */}
+      <Slot /> 
     </SafeAreaView>
   );
 }
